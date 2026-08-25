@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ApnaMart — Online Store</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f6f7fb;color:#151515}
+header{background:#111827;color:white;position:sticky;top:0;z-index:10}.bar{max-width:1200px;margin:auto;padding:14px 18px;display:flex;gap:14px;align-items:center}
+.logo{font-size:24px;font-weight:800}.search{flex:1;padding:12px 14px;border:0;border-radius:9px;font-size:15px}.cart{background:#f59e0b;color:#111;border:0;padding:11px 16px;border-radius:9px;font-weight:700;cursor:pointer}
+.hero{max-width:1200px;margin:20px auto;padding:34px 22px;border-radius:18px;background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff}.hero h1{font-size:38px;margin:0 0 10px}.hero p{font-size:17px}.hero button{padding:12px 18px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.wrap{max-width:1200px;margin:auto;padding:0 18px 40px}.cats{display:flex;gap:9px;overflow:auto;padding:8px 0 18px}.cats button{white-space:nowrap;border:1px solid #ddd;background:#fff;padding:10px 15px;border-radius:999px;cursor:pointer}.cats button.active{background:#111827;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}.card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0000000d}.pic{height:190px;background:#eef2ff;display:grid;place-items:center;font-size:65px}.info{padding:13px}.name{font-weight:700;min-height:40px}.price{font-size:20px;font-weight:800;margin:8px 0}.old{text-decoration:line-through;color:#999;font-size:13px}.add{width:100%;padding:11px;border:0;border-radius:8px;background:#111827;color:#fff;cursor:pointer}
+footer{background:#111827;color:#fff;padding:30px 18px;margin-top:30px}.foot{max-width:1200px;margin:auto}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20}.box{background:#fff;max-width:520px;margin:7vh auto;padding:20px;border-radius:16px;max-height:86vh;overflow:auto}.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px}.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee}.checkout{margin-top:16px;width:100%;padding:13px;background:#16a34a;color:#fff;border:0;border-radius:8px;font-weight:bold}
+input,select{width:100%;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:8px}
+@media(max-width:600px){.hero h1{font-size:28px}.pic{height:160px}}
+</style></head>
+<body>
+<header><div class="bar"><div class="logo">ApnaMart</div><input id="search" class="search" placeholder="Search products..."><button class="cart" onclick="openCart()">🛒 Cart (<span id="count">0</span>)</button></div></header>
+<main>
+<section class="hero"><h1>Everything You Need, In One Place</h1><p>Clothing • Gifts • Watches • Electronics • Home & More</p><button onclick="document.getElementById('products').scrollIntoView()">Shop Now</button></section>
+<div class="wrap"><h2>Shop by Category</h2><div class="cats" id="cats"></div><h2 id="title">Featured Products</h2><div class="grid" id="products"></div></div>
+</main>
+<footer><div class="foot"><h2>ApnaMart</h2><p>Online shopping store for fashion, gifts, watches, electronics and everyday products.</p><p>© 2026 ApnaMart. All rights reserved.</p></div></footer>
+<div class="modal" id="modal"><div class="box"><button class="close" onclick="closeCart()">×</button><h2>Your Cart</h2><div id="cartItems"></div><h3 id="total"></h3><h3>Checkout</h3><input id="customer" placeholder="Full name"><input id="phone" placeholder="Mobile number"><input id="address" placeholder="Delivery address"><select id="payment"><option>Cash on Delivery</option><option>UPI / Online Payment (connect gateway before launch)</option></select><button class="checkout" onclick="placeOrder()">Place Order</button><p id="msg"></p></div></div>
+<script>
+const products=[
+{id:1,n:"Classic Cotton T-Shirt",c:"Clothing",p:499,o:699,e:"👕"},
+{id:2,n:"Premium Men's Watch",c:"Watches",p:1299,o:1799,e:"⌚"},
+{id:3,n:"Wireless Bluetooth Earbuds",c:"Electronics",p:999,o:1499,e:"🎧"},
+{id:4,n:"Smart LED Desk Lamp",c:"Electronics",p:799,o:1199,e:"💡"},
+{id:5,n:"Gift Hamper",c:"Gifts",p:699,o:999,e:"🎁"},
+{id:6,n:"Women's Casual Kurti",c:"Clothing",p:899,o:1299,e:"👗"},
+{id:7,n:"Fashion Sunglasses",c:"Accessories",p:599,o:899,e:"🕶️"},
+{id:8,n:"Portable Power Bank",c:"Electronics",p:1199,o:1599,e:"🔋"},
+{id:9,n:"Travel Backpack",c:"Bags",p:899,o:1299,e:"🎒"},
+{id:10,n:"Home Storage Organizer",c:"Home",p:399,o:599,e:"🧺"},
+{id:11,n:"Perfume Gift Set",c:"Gifts",p:749,o:999,e:"🌹"},
+{id:12,n:"Casual Sneakers",c:"Footwear",p:1499,o:1999,e:"👟"}];
+let cart=JSON.parse(localStorage.getItem("cart")||"[]"), active="All";
+const cats=["All",...new Set(products.map(x=>x.c))];
+document.getElementById("cats").innerHTML=cats.map(c=>`<button onclick="filter('${c}')">${c}</button>`).join("");
+function render(list=products){document.getElementById("products").innerHTML=list.map(x=>`<div class="card"><div class="pic">${x.e}</div><div class="info"><div class="name">${x.n}</div><div><span class="price">₹${x.p.toLocaleString('en-IN')}</span> <span class="old">₹${x.o.toLocaleString('en-IN')}</span></div><button class="add" onclick="add(${x.id})">Add to Cart</button></div></div>`).join("")}
+function filter(c){active=c;document.querySelectorAll(".cats button").forEach(b=>b.classList.toggle("active",b.textContent===c));let l=c==="All"?products:products.filter(x=>x.c===c);render(l);document.getElementById("title").textContent=c==="All"?"Featured Products":c}
+function add(id){cart.push(id);localStorage.setItem("cart",JSON.stringify(cart));document.getElementById("count").textContent=cart.length}
+function openCart(){document.getElementById("modal").style.display="block";let counts={};cart.forEach(id=>counts[id]=(counts[id]||0)+1);let total=0;document.getElementById("cartItems").innerHTML=Object.entries(counts).map(([id,q])=>{let x=products.find(p=>p.id==id);total+=x.p*q;return `<div class="row"><span>${x.n} × ${q}</span><b>₹${(x.p*q).toLocaleString('en-IN')}</b></div>`}).join("")||"<p>Your cart is empty.</p>";document.getElementById("total").textContent="Total: ₹"+total.toLocaleString('en-IN')}
+function closeCart(){document.getElementById("modal").style.display="none"}
+function placeOrder(){let n=customer.value.trim(),ph=phone.value.trim(),a=address.value.trim();if(!n||!ph||!a||!cart.length){msg.textContent="Please add products and complete your details.";return}msg.textContent="Order received! For a live store, connect your WhatsApp/order backend and payment gateway.";cart=[];localStorage.setItem("cart","[]");document.getElementById("count").textContent=0}
+search.addEventListener("input",e=>{let q=e.target.value.toLowerCase();render(products.filter(x=>(active==="All"||x.c===active)&&x.n.toLowerCase().includes(q)))});
+filter("All");
+</script></body></html>
